@@ -1,16 +1,7 @@
-# CampusStore — Assignments 1–2
+# CampusStore — Assignments 1–3
 
-## Assignment 1 — Home foundation
-The static Home shows CampusStore, a class-ready tagline, campus pickup location, search area and a short category introduction. It uses `SafeAreaView`, `ScrollView`, React Native `Text`/`View`, Flexbox, and `StyleSheet`.
+A1 provides the static home shell using SafeAreaView, Text, ScrollView, Flexbox and StyleSheet. A2 adds a controlled search preview/clear action and five typed, data-driven reusable category cards. A3 adds Expo Router tabs plus one dynamic `/category/[id]` screen; the selected category is found from the category array and unknown IDs receive a friendly fallback. Back returns to Home.
 
-## Assignment 2 — Interactive home and categories
-Search is controlled with `useState`. Clear and search-preview rendering are conditional. Five original campus categories come from `src/data/categories.ts` and render through a typed reusable `CategoryCard`. Tapping a category shows its name in a placeholder alert; navigation is added in A3.
+Run `npm install` then `npx expo start`. Check search and clear, open each category, confirm the dynamic title and placeholder, visit an invalid ID, and use Back.
 
-## Run and check
-
-```sh
-npm install
-npx expo start
-```
-
-Check that search preview follows trimmed non-empty text, Clear appears only after typing, and each category alert names the selected card. On a small phone, the two/three-column category grid should wrap without clipping.
+A4 adds typed campus products and reusable cards; A5 changes the product list to a two-column FlatList.
