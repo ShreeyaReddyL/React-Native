@@ -1,21 +1,9 @@
-# CampusStore — Assignments 1–7
+# CampusStore — Assignments 1–8
 
-## A1–A5: Mobile browsing foundation
-The same CampusStore app progresses from static Home, through controlled search and typed category cards, to tabs/dynamic category navigation, reusable product cards and a two-column FlatList. At A5 the product catalogue remains local.
+A1–A5 build one Expo/React Native browsing app: the CampusStore home, controlled search and category grid, tab/Stack navigation, typed products, reusable cards and the two-column FlatList. The A5 catalogue is still local.
 
-## A6: Relational schema
-`database/schema.sql` creates the generated-ID `category` and `products` tables, non-null data, a unique category name, nonnegative numeric price, a restrictive foreign key, and enabled RLS.
+A6 adds the relational schema and enabled RLS. A7 adds a repeatable five-category/fifteen-product campus seed and SQL exercises. A8 adds `database/permissions.sql`, which grants client SELECT only and creates RLS SELECT policies without write policies. The Postman collection at `postman/CampusStore.postman_collection.json` has GET categories, GET products, filtered/sorted product reads, and a same-price PATCH that should be denied. Fill its placeholders only in a local Postman environment; do not commit the key.
 
-## A7: Seed and query exercises
-`database/seed.sql` adds five original campus categories and fifteen products (three per category). It resolves the generated category IDs by category name and is safe to re-run using unique keys. `database/queries.sql` contains category/product listing, category filtering, ILIKE, price filters/sorting, JOIN, counts including empty categories, and a targeted image-update exercise.
+Run `database/schema.sql`, `database/seed.sql`, then `database/permissions.sql` in your own development Supabase project after inspecting existing tables, grants and policies. In Postman set the project URL, publishable key, a real category/product ID, and that product's unchanged price. Verify GET responses, the PATCH denial, and that the row remains unchanged. Do not use the database password or service-role key.
 
-Run the schema, seed and query files in your own **development** Supabase project. To complete the Table Editor portion of A7, insert a clearly named temporary row there, then remove that temporary row before capturing final catalogue evidence. Use the batch seed for the remaining catalogue rows.
-
-## App run
-
-```sh
-npm install
-npx expo start
-```
-
-At this checkpoint the app still reads its local A5 arrays. Assignment 8 configures public read-only Data API access.
+At this checkpoint the app still reads the A5 local arrays. A9 changes Home categories to Supabase live reads, then A10 changes category products to live reads and removes catalogue arrays.

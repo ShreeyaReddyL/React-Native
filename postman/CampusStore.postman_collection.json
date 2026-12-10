@@ -1,0 +1,36 @@
+{
+  "info": {
+    "name": "CampusStore read-only Data API",
+    "description": "A8 verification requests. Set collection variables from your own development Supabase project; do not export real keys or tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://YOUR_PROJECT_REF.supabase.co" },
+    { "key": "publishableKey", "value": "" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "productId", "value": "1" },
+    { "key": "unchangedPrice", "value": "0.00" }
+  ],
+  "item": [
+    {
+      "name": "GET categories",
+      "request": { "method": "GET", "header": [{ "key": "apikey", "value": "{{publishableKey}}" }, { "key": "Authorization", "value": "Bearer {{publishableKey}}" }], "url": "{{baseUrl}}/rest/v1/category?select=id,name,image" }
+    },
+    {
+      "name": "GET products",
+      "request": { "method": "GET", "header": [{ "key": "apikey", "value": "{{publishableKey}}" }, { "key": "Authorization", "value": "Bearer {{publishableKey}}" }], "url": "{{baseUrl}}/rest/v1/products?select=id,name,image,category_id,quantity,price" }
+    },
+    {
+      "name": "GET products by category",
+      "request": { "method": "GET", "header": [{ "key": "apikey", "value": "{{publishableKey}}" }, { "key": "Authorization", "value": "Bearer {{publishableKey}}" }], "url": "{{baseUrl}}/rest/v1/products?select=id,name,category_id,price&category_id=eq.{{categoryId}}" }
+    },
+    {
+      "name": "GET products below ₹100, ascending",
+      "request": { "method": "GET", "header": [{ "key": "apikey", "value": "{{publishableKey}}" }, { "key": "Authorization", "value": "Bearer {{publishableKey}}" }], "url": "{{baseUrl}}/rest/v1/products?select=id,name,price&price=lt.100&order=price.asc" }
+    },
+    {
+      "name": "PATCH same price (must be denied)",
+      "request": { "method": "PATCH", "header": [{ "key": "apikey", "value": "{{publishableKey}}" }, { "key": "Authorization", "value": "Bearer {{publishableKey}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Prefer", "value": "return=representation" }], "body": { "mode": "raw", "raw": "{\n  \"price\": {{unchangedPrice}}\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/rest/v1/products?id=eq.{{productId}}" }
+    }
+  ]
+}
