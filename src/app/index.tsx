@@ -1,10 +1,16 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import CategoryCard from '@/components/CategoryCard';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const handleCategoryPress = (category: Category) => Alert.alert(category.name, 'Category details are coming next.');
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <View style={styles.brandRow}>
             <View style={styles.brandMark}><Text style={styles.brandMarkText}>C</Text></View>
@@ -13,24 +19,41 @@ export default function HomeScreen() {
           <Text style={styles.tagline}>Ready for your next class?</Text>
           <View style={styles.locationRow}>
             <Text style={styles.locationIcon}>⌖</Text>
-            <View>
-              <Text style={styles.locationTitle}>YOUR CAMPUS</Text>
-              <Text style={styles.locationSubtitle}>Student pickup, close to class</Text>
-            </View>
+            <View><Text style={styles.locationTitle}>YOUR CAMPUS</Text><Text style={styles.locationSubtitle}>Student pickup, close to class</Text></View>
           </View>
         </View>
         <View style={styles.searchSection}>
           <Text style={styles.searchLabel}>A LITTLE SOMETHING FOR TODAY</Text>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search campus essentials"
-            placeholderTextColor="#7A8980"
-          />
+          <View style={styles.searchRow}>
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search campus essentials"
+              placeholderTextColor="#7A8980"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              returnKeyType="search"
+              onSubmitEditing={Keyboard.dismiss}
+              accessibilityLabel="Search campus essentials"
+            />
+            {searchQuery.length > 0 && (
+              <Pressable onPress={() => setSearchQuery('')} accessibilityRole="button" accessibilityLabel="Clear search" style={styles.clearButton}>
+                <Text style={styles.clearText}>×</Text>
+              </Pressable>
+            )}
+          </View>
+          {searchQuery.trim().length > 0 && <Text style={styles.preview}>Searching for: {searchQuery}</Text>}
         </View>
         <View style={styles.categorySection}>
           <Text style={styles.kicker}>FIND YOUR EVERYDAY</Text>
           <Text style={styles.sectionTitle}>Shop by category</Text>
           <Text style={styles.intro}>The little essentials that make campus life run smoothly.</Text>
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => (
+              <View key={category.id} style={styles.categoryCell}>
+                <CategoryCard category={category} onPress={handleCategoryPress} />
+              </View>
+            ))}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -52,9 +75,15 @@ const styles = StyleSheet.create({
   locationSubtitle: { color: '#D4DFD6', fontSize: 13, marginTop: 3 },
   searchSection: { paddingHorizontal: 22, paddingTop: 24 },
   searchLabel: { color: '#668775', fontSize: 10, fontWeight: '800', letterSpacing: 1.2, marginBottom: 9 },
-  searchInput: { minHeight: 52, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7E5DF', borderRadius: 14, paddingHorizontal: 15, fontSize: 15, color: '#20332B' },
+  searchRow: { minHeight: 52, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7E5DF', borderRadius: 14, paddingLeft: 15, paddingRight: 8, flexDirection: 'row', alignItems: 'center' },
+  searchInput: { flex: 1, fontSize: 15, color: '#20332B', paddingVertical: 12 },
+  clearButton: { paddingHorizontal: 8, paddingVertical: 4 },
+  clearText: { color: '#547262', fontSize: 24 },
+  preview: { color: '#68766E', fontSize: 13, marginTop: 9 },
   categorySection: { paddingHorizontal: 22, paddingTop: 30 },
   kicker: { color: '#668775', fontSize: 10, fontWeight: '900', letterSpacing: 1.4 },
   sectionTitle: { color: '#20332B', fontSize: 24, fontWeight: '800', marginTop: 5 },
   intro: { color: '#68766E', fontSize: 14, lineHeight: 21, marginTop: 8 },
+  categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 22, marginHorizontal: -6, marginTop: 20 },
+  categoryCell: { width: '33.3333%', paddingHorizontal: 6 },
 });
