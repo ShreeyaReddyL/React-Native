@@ -1,17 +1,16 @@
-# CampusStore — Assignments 1–5
+# CampusStore — Assignments 1–6
 
-CampusStore Home keeps the original student essentials theme through the first five milestones. A1 sets up the static safe-area home screen; A2 adds the controlled search preview and reusable category cards; A3 introduces Home/Explore tabs and one dynamic category Stack route; A4 adds typed campus product data and reusable cards; A5 renders filtered products in a two-column FlatList with a header, valid empty state, and a separate unknown-category view. ADD remains a product-specific placeholder alert.
+## A1–A5: Campus browsing app
+The Home retains CampusStore's static shell and evolves to a controlled search, category grid, Tabs/Stack navigation, typed product cards and a two-column FlatList. Product data is local at this checkpoint. Category lookup has a separate invalid-ID state; valid empty categories have their own empty message.
 
-## Run
+## A6: Database foundation
+`database/schema.sql` creates `public.category` and `public.products` with generated numeric primary keys, required fields, nonnegative prices, a unique category name, and a restrictive foreign key from products to categories. RLS is enabled on both tables without broad write policies. Run this only in your own development Supabase project.
+
+## Run the app
 
 ```sh
 npm install
 npx expo start
 ```
 
-## A5 checks
-
-- Open each category and confirm only matching products render.
-- Each populated row has two equally sized cards; an odd final row reserves a visual-only cell and the count remains real.
-- A valid category with no products shows the empty-catalogue message. An unknown ID shows Category not found.
-- Search preview, clear, tabs and Back continue to work.
+A5 remains local-data-only at this milestone. The next milestones add original campus seed rows, query exercises, then read-only API access.
