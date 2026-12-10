@@ -1,47 +1,71 @@
+import { useEffect, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ProductCard from '@/components/ProductCard';
-import { categories } from '@/data/categories';
+import type { Category } from '@/types/category';
 import { products, type Product } from '@/data/products';
+import { supabase } from '../../../utils/supabase';
 
-type GridItem = { key: string; product: Product | null };
+type CategoryState = { id: string; status: 'loading' } | { id: string; status: 'error'; message: string } | { id: string; status: 'not-found' } | { id: string; status: 'ready'; category: Category; products: Product[] };
+const productCategoryByName: Record<string, string> = {
+  Stationery: 'stationery',
+  'Study Gear': 'study-gear',
+  'Campus Snacks': 'campus-snacks',
+  'Bottles & Mugs': 'drinkware',
+  'Room Essentials': 'room-essentials',
+};
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter((product) => product.categoryId === id);
-  const handleAdd = (product: Product) => Alert.alert('Coming soon', `${product.name} can be added when the campus shop is ready.`);
-  const gridItems: GridItem[] = categoryProducts.map((product) => ({ key: product.id, product }));
-  if (gridItems.length % 2 === 1) gridItems.push({ key: 'layout-only-empty-cell', product: null });
+  const [loadState, setLoadState] = useState<CategoryState>({ id: '', status: 'loading' });
+  const state = loadState.id === id ? loadState : { id, status: 'loading' as const };
 
+  useEffect(() => {
+    let active = true;
+    const loadCategory = async () => {
+      await Promise.resolve();
+      if (!supabase) {
+        if (active) setLoadState({ id, status: 'error', message: 'Supabase is not configured. Set the environment values in .env.' });
+        return;
+      }
+      const { data, error } = await supabase.from('category').select('id,name,image').eq('id', id).maybeSingle();
+      if (!active) return;
+      if (error) setLoadState({ id, status: 'error', message: error.message });
+      else if (!data) setLoadState({ id, status: 'not-found' });
+      else {
+        const category = { ...data, id: String(data.id) };
+        const categoryKey = productCategoryByName[category.name] ?? '';
+        const categoryProducts = products.filter((product) => product.categoryId === categoryKey);
+        setLoadState({ id, status: 'ready', category, products: categoryProducts });
+      }
+    };
+    void loadCategory().catch((cause: unknown) => {
+      if (active) setLoadState({ id, status: 'error', message: cause instanceof Error ? cause.message : 'Could not load the category.' });
+    });
+    return () => { active = false; };
+  }, [id]);
+
+  const category = state.status === 'ready' ? state.category : null;
+  const categoryProducts = state.status === 'ready' ? state.products : [];
+  const handleAdd = (product: Product) => Alert.alert('Coming soon', `${product.name} can be added when the campus shop is ready.`);
   return (
     <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-      {category ? (
+      {state.status === 'loading' ? <Text style={styles.stateText}>Loading category…</Text> : state.status === 'error' ? <View style={styles.center}><Text style={styles.title}>Catalogue unavailable</Text><Text style={styles.stateText}>{state.message}</Text></View> : state.status === 'not-found' ? <View style={styles.center}><Text style={styles.title}>Category not found</Text><Text style={styles.stateText}>No category exists for ID {id ?? 'unknown'}.</Text></View> : (
         <FlatList
-          data={gridItems}
-          renderItem={({ item }) => <View style={styles.cell}>{item.product && <ProductCard product={item.product} onAdd={handleAdd} />}</View>}
-          keyExtractor={(item) => item.key}
+          data={categoryProducts}
+          keyExtractor={(item) => item.id}
           numColumns={2}
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.listContent}
-          ListHeaderComponent={<View style={styles.header}><Text style={styles.eyebrow}>CAMPUSSTORE COLLECTION</Text><Text style={styles.title}>{category.name}</Text><Text style={styles.subtitle}>{categoryProducts.length} {categoryProducts.length === 1 ? 'essential' : 'essentials'} for campus life</Text></View>}
-          ListEmptyComponent={<View style={styles.emptyBox}><Text style={styles.emptyIcon}>✦</Text><Text style={styles.emptyTitle}>A little room on the shelf</Text><Text style={styles.emptyText}>This category is ready for new campus essentials.</Text></View>}
+          ListHeaderComponent={<View style={styles.header}><Text style={styles.title}>{state.category.name}</Text><Text style={styles.stateText}>{categoryProducts.length} campus essentials · temporary local products</Text></View>}
+          renderItem={({ item }) => <View style={styles.cell}><ProductCard product={item} onAdd={handleAdd} /></View>}
+          ListEmptyComponent={<Text style={styles.stateText}>No products in this category yet.</Text>}
         />
-      ) : (
-        <View style={styles.notFound}><Text style={styles.title}>Category not found</Text><Text style={styles.subtitle}>No category exists for ID {id ?? 'unknown'}.</Text></View>
       )}
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F7F2' }, listContent: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 30, flexGrow: 1 },
-  header: { marginBottom: 20 }, eyebrow: { color: '#5A876E', fontSize: 10, fontWeight: '800', letterSpacing: 1.4, marginBottom: 8 },
-  title: { color: '#20332B', fontSize: 26, fontWeight: '800' }, subtitle: { color: '#68766E', fontSize: 14, marginTop: 6 },
-  row: { gap: 12, marginBottom: 12, alignItems: 'stretch' }, cell: { flex: 1, minWidth: 0 },
-  emptyBox: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 54, paddingHorizontal: 24 }, emptyIcon: { color: '#D99654', fontSize: 32, marginBottom: 10 },
-  emptyTitle: { color: '#20332B', fontSize: 18, fontWeight: '800', marginBottom: 6 }, emptyText: { color: '#68766E', fontSize: 14, textAlign: 'center', lineHeight: 21 },
-  notFound: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-});
+const styles = StyleSheet.create({ container: { flex: 1, backgroundColor: '#F8F7F2' }, listContent: { paddingHorizontal: 18, paddingVertical: 20, flexGrow: 1 }, header: { marginBottom: 18 }, title: { color: '#20332B', fontSize: 24, fontWeight: '800', textAlign: 'center' }, stateText: { color: '#68766E', fontSize: 14, lineHeight: 21, textAlign: 'center', marginTop: 8 }, center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }, row: { gap: 12, marginBottom: 12 }, cell: { flex: 1, minWidth: 0 } });

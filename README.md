@@ -1,9 +1,16 @@
-# CampusStore — Assignments 1–8
+# CampusStore — Assignments 1–9
 
-A1–A5 build one Expo/React Native browsing app: the CampusStore home, controlled search and category grid, tab/Stack navigation, typed products, reusable cards and the two-column FlatList. The A5 catalogue is still local.
+A1 creates the safe-area Home shell; A2 adds controlled search and typed campus category cards; A3 adds Home/Explore tabs and the dynamic category route; A4 adds typed product data and reusable cards; A5 renders a two-column FlatList with empty and invalid states. A6–A8 add the relational schema, repeatable seed/query files and read-only grants/RLS policies.
 
-A6 adds the relational schema and enabled RLS. A7 adds a repeatable five-category/fifteen-product campus seed and SQL exercises. A8 adds `database/permissions.sql`, which grants client SELECT only and creates RLS SELECT policies without write policies. The Postman collection at `postman/CampusStore.postman_collection.json` has GET categories, GET products, filtered/sorted product reads, and a same-price PATCH that should be denied. Fill its placeholders only in a local Postman environment; do not commit the key.
+## A9: Live Home categories
 
-Run `database/schema.sql`, `database/seed.sql`, then `database/permissions.sql` in your own development Supabase project after inspecting existing tables, grants and policies. In Postman set the project URL, publishable key, a real category/product ID, and that product's unchanged price. Verify GET responses, the PATCH denial, and that the row remains unchanged. Do not use the database password or service-role key.
+`utils/supabase.ts` creates the client from `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY`. `src/types/category.ts` contains the typed database row model. Home fetches categories once on mount, normalizes numeric IDs to strings, and handles loading, error and empty states with a cleanup guard. Copy `.env.example` to `.env` and use only the publishable key. A9's category screen looks up the selected real DB category but still has temporary local product rows; `productCategoryByName` aligns those rows to the seeded categories. A10 replaces them with filtered live products and removes the local catalogue.
 
-At this checkpoint the app still reads the A5 local arrays. A9 changes Home categories to Supabase live reads, then A10 changes category products to live reads and removes catalogue arrays.
+## Run and verify
+
+```sh
+npm install
+npx expo start
+```
+
+Without environment values, Home and category routes show a readable configuration error. For the live test, run the SQL files in your own development Supabase project, start the app, and edit one category's name/image to confirm Home reflects database changes after remounting. Keep `.env` and credentials out of Git.
