@@ -1,6 +1,6 @@
-# CampusStore — Assignments 1–4
+# CampusStore — Assignments 1–5
 
-A1 sets up the static campus Home shell with safe-area spacing, a location header, a search area and category introduction. A2 adds controlled search, conditional preview/clear, five typed campus categories and a reusable `CategoryCard`. A3 replaces the category alert with tabs and one dynamic `/category/[id]` Stack screen. A4 adds a typed fifteen-item product catalogue, a reusable product card, category filtering, and the product-specific ADD placeholder alert.
+CampusStore Home keeps the original student essentials theme through the first five milestones. A1 sets up the static safe-area home screen; A2 adds the controlled search preview and reusable category cards; A3 introduces Home/Explore tabs and one dynamic category Stack route; A4 adds typed campus product data and reusable cards; A5 renders filtered products in a two-column FlatList with a header, valid empty state, and a separate unknown-category view. ADD remains a product-specific placeholder alert.
 
 ## Run
 
@@ -9,6 +9,9 @@ npm install
 npx expo start
 ```
 
-Check category routing and the unknown-ID fallback. Each category must show only products whose `categoryId` matches its category ID; every product ADD alert must name the correct product.
+## A5 checks
 
-A5 replaces the product `ScrollView` map with a two-column FlatList and adds final empty/invalid states.
+- Open each category and confirm only matching products render.
+- Each populated row has two equally sized cards; an odd final row reserves a visual-only cell and the count remains real.
+- A valid category with no products shows the empty-catalogue message. An unknown ID shows Category not found.
+- Search preview, clear, tabs and Back continue to work.
